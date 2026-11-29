@@ -2,13 +2,21 @@
 
 Current scope is Phase 1 only. All tasks remain open until repository evidence establishes completion. RV identifiers are planning IDs, not issue numbers.
 
-## GitHub setup pending
+## Planning metadata and current priority
 
-The repository is public with main as default and the requested description. Configure homepage https://www.filipzcvetkovic.com and topics: lidar, autonomous-driving, computer-vision, deep-learning, point-cloud, pointpillars, cooperative-perception, v2v, iot, python, pytorch, machine-learning.
+The issue list below is historical planning scope, not a live status dashboard.
+On the application audit, GitHub read-only metadata confirmed eight real
+milestones, 23 labels, the configured homepage and all 12 topics. Milestone/issue
+completion must be checked against GitHub; this document does not assign status.
+The homepage is https://www.filipzcvetkovic.com. Topics: lidar, autonomous-driving,
+computer-vision, deep-learning, point-cloud, pointpillars, cooperative-perception,
+v2v, iot, python, pytorch, machine-learning.
 
-Create the eight milestones below and assign issues by RV ID. Intended labels are recorded in each issue; create phase:vision, type:feature, type:bug, type:research, type:test, type:documentation, type:infrastructure, priority:critical, priority:high, priority:medium, priority:low, status:blocked, status:ready as needed. Do not mark work ready until prerequisites are verified.
-
-Create a Project named **Raven — Development Roadmap**, add Phase 1 issues, and configure Backlog → Ready → In Progress → In Review → Done. These metadata operations are pending; text references are not milestone assignments.
+M6 research is **postponed**. RV-036 preparation remains in separate PR #83;
+the genuine one-frame `val/000053` pilot is preserved, without a claim of
+representative model accuracy. Immediate work is Studio application finalization,
+code/documentation consistency and M7 academic readiness. No metadata, issue,
+research code or research selection is changed by this status clarification.
 
 ## M0 — Project Foundation & Feasibility
 

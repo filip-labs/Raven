@@ -3,8 +3,10 @@
 Raven Studio is an optional, native PySide6 desktop workbench over Raven's existing
 CPU data, preprocessing and saved-results APIs. The interface uses Heimdall's
 charcoal navigation, light surfaces, amber actions and restrained typography.
-It runs no model inference and makes no cloud call. Data and source experiments
-remain read-only.
+Dataset/Processing/Results remain local and read-only with respect to source
+assets. Experiments adds explicitly confirmed Modal deployment and bounded
+inference through the existing runner. No cloud calls occur at startup or on
+config/dataset load. See the [Experiments guide](studio-experiments.md).
 
 ## Install and launch
 
@@ -24,8 +26,9 @@ Studio job reproduced a binding-level `none_dealloc` abort, including after all
 Reinstall the Studio extra to resolve the compatible version in an existing environment. `visualization` supplies Open3D; `preprocessing` supplies
 SciPy for statistical outlier removal. Normal Raven installation, CLI commands and
 `raven studio --help` do not import Qt. Missing Qt yields an actionable installation
-error. No PyTorch, CUDA, OpenPCDet, weights or Modal installation is needed for
-Studio or saved-prediction visualization.
+error. No PyTorch, CUDA, OpenPCDet or weights installation is needed on the desktop.
+Modal is optional for local browsing/saved results; cloud actions require the
+separate pinned `modal` extra and SDK-managed authentication.
 
 The presentation target is macOS Apple Silicon. A real macOS desktop and working
 OpenGL are needed for Open3D. Headless Qt tests run offscreen on Linux; they do not
@@ -98,7 +101,7 @@ The Results screen displays saved experiment identity/status, split/frame, model
 and source, evidence kind, class counts, recorded GPU and timing fields. Synthetic
 records stay labeled synthetic. Missing measurements are **Unavailable**, not zero.
 Advanced provenance identifies configuration/model/checkpoint identities and
-measurement limits. This MVP inspects runs, not general evaluation/benchmark bundles.
+measurement limits. Results inspects saved runs, not general evaluation/benchmark bundles. Experiments uses the existing runner; no second inference engine is implemented.
 
 For the genuine presentation evidence, select:
 
@@ -209,6 +212,22 @@ behavior, combo selection, readouts, loading failures and narrow-window overflow
 Narrow/short windows still require vertical scrolling to reach all actions; native
 file pickers keep their platform appearance. No backend or renderer was changed.
 
-Deferred: embedded viewport, broad experiment editor/execution, cloud management,
+Deferred: embedded viewport, broad experiment editing, cloud account/budget management,
 remote benchmarks, dark theme and signed application packaging. These are not
 inactive controls masquerading as implemented features.
+
+## Experiments and current validation boundary
+
+The fourth navigation page loads existing schema-v2 Modal JSON or prepares one
+selected canonical KITTI train/val frame with the active ordered CPU pipeline.
+It defaults to one frame, rejects unsupported source/target/split and preserves
+the existing 1..8 cap. Read-only input/account checks, deployment, inference and
+owned-deployment stop are separate explicit actions. Environment opt-ins, rights,
+financial review, prior-call review and a default-No confirmation are required
+before billable actions. The UI never enables environment opt-ins automatically.
+
+New GUI orchestration is verified with synthetic/mocked cloud tests and local Qt
+smoke checks; no new billable GUI run was performed during implementation. The
+genuine `val/000053` pilot predates this integration and exercised the CLI backend.
+See [operating instructions and recovery](studio-experiments.md) and
+[actual inference evidence](validated-inference-evidence.md). M6 is postponed.

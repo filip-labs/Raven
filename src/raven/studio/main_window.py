@@ -1,4 +1,4 @@
-"""Native offline workbench. All expensive backend work runs outside the UI thread."""
+"""Native workbench with explicit, separately authorized cloud experiments. All expensive backend work runs outside the UI thread."""
 
 import hashlib
 import re
@@ -35,6 +35,7 @@ from PySide6.QtWidgets import (
 
 from raven.perception.preprocessing.pipeline import run_preprocessing_pipeline
 from raven.reproducibility.verify import verify_results
+from raven.studio.experiments_page import ExperimentsPage
 from raven.studio.services import (
     STAGES,
     ViewOptions,
@@ -128,7 +129,7 @@ class MainWindow(QMainWindow):
         nav.addWidget(label("STUDIO  /  VISION", "sidebar_caption"))
         nav.addSpacing(35)
         self.nav_buttons = []
-        for i, title in enumerate(["Dataset", "Processing", "Results"]):
+        for i, title in enumerate(["Dataset", "Processing", "Results", "Experiments"]):
             b = QPushButton(title)
             b.setObjectName("nav_" + title.lower())
             b.setCheckable(True)
@@ -138,7 +139,7 @@ class MainWindow(QMainWindow):
             self.nav_buttons.append(b)
         nav.addStretch()
         nav.addWidget(label("LIDAR WORKBENCH"))
-        nav.addWidget(label("Local. Read-only data.\nNo cloud execution."))
+        nav.addWidget(label("Read-only source data.\nCloud actions require explicit review."))
         root.addWidget(side)
         workspace = QWidget()
         workspace.setObjectName("workspace")
@@ -146,7 +147,10 @@ class MainWindow(QMainWindow):
         content.setContentsMargins(28, 24, 28, 18)
         content.setSpacing(12)
         self.pages = QStackedWidget()
-        for widget in (self._dataset_page(), self._processing_page(), self._results_page()):
+        self.experiments = ExperimentsPage(self.prepare_experiment, self)
+        self.experiments.open_results.connect(self.open_run)
+        self.experiments.verify_results.connect(self.verify_experiment)
+        for widget in (self._dataset_page(), self._processing_page(), self._results_page(), self.experiments):
             scroll = QScrollArea()
             scroll.setWidgetResizable(True)
             scroll.setFrameShape(QFrame.Shape.NoFrame)
@@ -186,6 +190,42 @@ class MainWindow(QMainWindow):
         self.raw_button.setEnabled(False)
         self.prediction_button.setEnabled(False)
         self.verify_button.setEnabled(False)
+
+    def prepare_experiment(self):
+        from datetime import datetime, timezone
+
+        from PySide6.QtWidgets import QInputDialog
+
+        from raven.experiments.config import save_experiment_config
+        from raven.studio.experiments import selected_frame_config
+
+        try:
+            if self.index is None or self.frame is None:
+                raise ValueError("Select a Dataset frame first")
+            self._save_parameters()
+            stages = self.editor.active()
+            identifier, accepted = QInputDialog.getText(self, "New experiment identity", "Unique experiment ID",
+                text=f"studio-{self.frame.cloud.frame_id}-{datetime.now(timezone.utc):%Y%m%dT%H%M%S}")
+            if not accepted:
+                return
+            output = QFileDialog.getExistingDirectory(self, "Choose run output root outside the dataset")
+            if not output:
+                return
+            config = selected_frame_config(self.index.config, self.frame.cloud.frame_id, stages, identifier, output)
+            path, _ = QFileDialog.getSaveFileName(self, "Save new experiment JSON (never overwrite)", filter="JSON (*.json)")
+            if path:
+                save_experiment_config(path, config)
+                self.experiments.load(path)
+                self.navigate(3)
+        except (OSError, ValueError, TypeError) as exc:
+            self.error(exc)
+
+    def verify_experiment(self, path):
+        def done(report):
+            self.experiments.log.setPlainText(f"Offline verification: {report.status}\n" + "; ".join(report.failures))
+            self.notify(f"Experiment verification: {report.status}")
+
+        self.start_job("Verifying experiment offline…", lambda progress: verify_results(path, check_inputs=True, replay_preprocessing=True), done)
 
     def navigate(self, index):
         self.pages.setCurrentIndex(index)
@@ -955,6 +995,9 @@ class MainWindow(QMainWindow):
         )
 
     def closeEvent(self, event):
+        if not self.experiments.may_close():
+            event.ignore()
+            return
         self.closing = True
         if self.task is not None or self.viewer.running:
             self.viewer.stop()
@@ -962,6 +1005,7 @@ class MainWindow(QMainWindow):
             event.ignore()
             return
         self.temporary.cleanup()
+        self.experiments.temporary.cleanup()
         event.accept()
 
     def _maybe_close(self):

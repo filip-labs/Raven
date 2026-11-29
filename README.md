@@ -6,7 +6,9 @@ Raven is a modular cooperative LiDAR perception research project for connected v
 
 Use the optional native desktop UI to browse KITTI frames, configure CPU processing,
 open existing Open3D viewers and inspect/verify saved PointPillars experiment results.
-It never runs inference or cloud jobs. The light interface follows Heimdall's design
+The Experiments screen can execute explicitly reviewed, bounded Modal runs using
+the existing runner; no cloud calls occur on startup or configuration load.
+The light interface follows Heimdall's design
 language; Open3D opens in separate managed windows.
 
 ```bash
@@ -15,11 +17,11 @@ raven studio
 ```
 
 See the [Studio guide and macOS demo checklist](docs/raven-studio.md) for the
-Dataset → Processing → Results workflow, screenshot controls and validation limits.
+Dataset → Processing → Results → Experiments workflow, screenshot controls and validation limits.
 
 ## Current phase: Raven Vision
 
-Phase 1 supports the academic module *Napredni inteligentni sistemi* (Advanced Intelligent Systems). The current Python starter implements:
+Phase 1 supports the academic module *Napredni inteligentni sistemi* (Advanced Intelligent Systems). The current Python application implements:
 
 - KITTI Velodyne `.bin` loading with file-size validation and explicit coordinate-frame metadata.
 - A dataset-neutral `PointCloud` model with validated finite XYZ/intensity values and a read-only array copy.
@@ -46,7 +48,10 @@ remaining reproduction gaps. The headless experiment runner also completed a
 with matching prediction counts. The reusable adapter now has CPU-tested lifecycle and contract
 behavior and reported T4 execution. [PR #60](https://github.com/filip-labs/Raven/pull/60#issuecomment-6868499971)
 records zero numerical differences for all 29 predictions on the tested frame.
-Detection accuracy remains unevaluated. Broader validation, scientific benchmarking
+A subsequent genuine Modal `val/000053` pilot returned 19 detections and passed
+verification, evaluation and export. Its one-frame AP_R40 values validate the
+pipeline, not representative accuracy. See [validated evidence](docs/validated-inference-evidence.md).
+M6 research/benchmarking is postponed; larger-sample accuracy, latency studies
 and a release remain pending.
 
 ## Installation
@@ -422,3 +427,11 @@ scope. Add `--compare OTHER` for scientific comparisons or
 `--replay-preprocessing` for bounded CPU replay. See the
 [reproducibility contract, retention rules and real KITTI evidence](docs/experiment-reproducibility.md).
 No GPU inference is performed by verification.
+
+## Audit and academic readiness
+
+See the [code/documentation audit](docs/qa/studio-modal-audit.md),
+[Experiments operating guide](docs/studio-experiments.md) and
+[academic readiness assessment](docs/academic-readiness.md). The existing M6 PR
+#83 remains separate; this application-finalization work does not resume research
+experiments or authorize another GPU run.

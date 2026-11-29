@@ -345,3 +345,13 @@ Finalization CPU validation: **1556 passed, 5 skipped**, 35.79 s, with the exist
 third-party Dash deprecation warning. Ruff, dependency and diff checks pass.
 The live opt-in test was disabled. No inference source code was changed for
 finalization; the final documentation commit requires its own green PR checks.
+
+## Later evidence and application audit
+
+The unverified/pending statements above describe the historical repair audit,
+not the current absence of any successful execution. The subsequent RV-049 and
+`val/000053` CLI evidence is recorded in [validated inference](validated-inference-evidence.md).
+The descriptive status in `image-spec.json` is also historical. It remains
+unchanged because recipe/source fingerprints bind archived evidence; a versioned
+profile migration should accompany future runtime changes. M6 is now postponed.
+No new cloud execution was performed for the Studio integration audit.
