@@ -53,3 +53,9 @@ dist/
 
 # Rendered Raven screenshots, including explicit export directories
 raven_*.png
+
+# Legacy local KITTI copy discovered during audit; never package licensed inputs.
+/src/raven/perception/data/kitti/
+
+# Private Studio workflow journals may live under an operator-selected output root.
+**/.studio-control/

@@ -8,6 +8,11 @@ permissions:
 jobs:
   tests:
     runs-on: ubuntu-latest
+    env:
+      RAVEN_ALLOW_MODAL_GPU: '0'
+      RAVEN_MODAL_ASSET_RIGHTS_CONFIRMED: '0'
+      RAVEN_MODAL_TRUSTED_LOADING_SECRET: '0'
+      RAVEN_MODAL_SMOKE_CONFIG: ''
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -26,6 +31,7 @@ jobs:
       RAVEN_ALLOW_MODAL_GPU: '0'
       RAVEN_MODAL_ASSET_RIGHTS_CONFIRMED: '0'
       RAVEN_MODAL_SMOKE_CONFIG: ''
+      RAVEN_MODAL_TRUSTED_LOADING_SECRET: '0'
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -38,4 +44,4 @@ jobs:
       - name: Install optional Studio widgets
         run: python -m pip install -e '.[dev,studio]'
       - name: Headless Studio integration
-        run: python -m pytest -q tests/test_studio_services.py tests/test_studio_qt.py
+        run: python -m pytest -q tests/test_studio_services.py tests/test_studio_experiments.py tests/test_studio_qt.py tests/test_studio_experiments_qt.py
