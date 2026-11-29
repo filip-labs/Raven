@@ -423,3 +423,27 @@ def test_wheel_without_deployment_entry_is_blocked_before_claim_or_cloud(control
     with pytest.raises(ValueError, match="source checkout"):
         execute("deploy", config, "test-workspace", approval(config), driver)
     assert not driver.calls and not Session(config).path.exists()
+
+
+def test_child_check_marks_missing_runtime_dependency_blocked(
+    config, tmp_path, monkeypatch, capsys
+):
+    from raven.studio import cloud_worker
+
+    path = tmp_path / "check.json"
+    save_experiment_config(path, config)
+    monkeypatch.setattr(cloud_worker.signal, "signal", Mock())
+    monkeypatch.setattr(
+        cloud_worker,
+        "readiness",
+        lambda *args: {
+            "local": {"inputs_valid": True, "execution_dependencies_valid": False},
+            "remote": None,
+        },
+    )
+    result = cloud_worker.main(
+        ["check", str(path), "--sha256", config.config_sha256, "--workspace", "test-workspace"]
+    )
+    assert result == 1
+    final = json.loads(capsys.readouterr().out.splitlines()[-1])
+    assert final["result"]["state"] == "Blocked"

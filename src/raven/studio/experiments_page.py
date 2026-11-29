@@ -298,11 +298,19 @@ class ExperimentsPage(QWidget):
             remote = self.checked.get("remote") or {}
             self.readiness.setText(
                 f"SDK: {local.get('sdk', 'Unavailable')} / supported: {local.get('sdk_supported', False)}\n"
-                f"Selected inputs valid: {local['inputs_valid']} · runner preflight: {local.get('runner_status', 'Unavailable')}\n"
+                f"Selected inputs valid: {local['inputs_valid']} · execution dependencies: {local.get('execution_dependencies_valid', False)} · runner preflight: {local.get('runner_status', 'Unavailable')}\n"
                 f"Workspace: {remote.get('workspace', 'Unconfirmed')} · environment: {remote.get('environment', self.config.model.remote.environment)}\n"
                 f"Deployment: {remote.get('deployment', 'Unconfirmed')} · source entry: {local.get('deployment_entry_available', False)} · environment opt-ins: {all(gates().values())}\n"
                 f"{self.checked.get('error', remote.get('account_limits', 'Review financial conditions before execution'))}"
             )
+            if local.get("failures"):
+                self.readiness.setText(
+                    self.readiness.text()
+                    + "\n"
+                    + "\n".join(
+                        sanitize(f.get("message", "Preflight failure")) for f in local["failures"]
+                    )
+                )
             try:
                 previous = Session(self.config).history()
                 if previous:

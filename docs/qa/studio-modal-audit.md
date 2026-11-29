@@ -89,8 +89,8 @@ need separate scope/review and, where applicable, fresh live authorization.
 ## Validation record
 
 Exact full/focused counts and final CI links are recorded in the delivery PR.
-Local final suite: **1,626 passed, 5 skipped**, 48.26 s, one existing Dash plugin
-deprecation warning. New service/GUI cases: **40 passed**, 3.42 s. Ruff, dependency
+Local final suite: **1,628 passed, 5 skipped**, 48.98 s, one existing Dash plugin
+deprecation warning. The full suite includes **42 new service/GUI cases**, all passing. Ruff, dependency
 and diff checks pass. The real saved validation export passes offline original
 source/input verification with the new application code. Genuine Qt offscreen
 renders show the Experiments gate-off screen and saved 19-detection Results.

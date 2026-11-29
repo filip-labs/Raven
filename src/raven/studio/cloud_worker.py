@@ -40,7 +40,11 @@ def main(argv=None):
         if args.action == "check":
             report("Checking selected inputs and read-only Modal metadata; no deployment/inference")
             result = {"state": "Ready", "readiness": readiness(config, args.workspace, driver)}
-            if result["readiness"].get("error") or not result["readiness"]["local"]["inputs_valid"]:
+            if (
+                result["readiness"].get("error")
+                or not result["readiness"]["local"]["inputs_valid"]
+                or not result["readiness"]["local"]["execution_dependencies_valid"]
+            ):
                 result["state"] = "Blocked"
         else:
             from raven.evaluation.inputs import strict_json

@@ -234,3 +234,23 @@ def test_experiments_configuration_fits_supported_small_window(window, config, t
     app.processEvents()
     assert window.pages.currentWidget().horizontalScrollBar().maximum() == 0
     assert page.summary.text() and not page.worker.active
+
+
+def test_dependency_error_reason_is_visible_separately_from_valid_inputs(window, config, tmp_path):
+    page, worker = configured(window, config, tmp_path)
+    worker.complete(
+        {
+            "state": "Blocked",
+            "readiness": {
+                "local": {
+                    "inputs_valid": True,
+                    "execution_dependencies_valid": False,
+                    "failures": [{"message": "Statistical preprocessing requires optional SciPy"}],
+                },
+                "remote": None,
+            },
+        }
+    )
+    assert page.state == "Blocked"
+    assert "optional SciPy" in page.readiness.text()
+    assert not page.deploy_button.isEnabled()
